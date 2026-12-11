@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wraith Music</title>
+<style>
+:root{--bg:#0b0b0f;--card:#17171f;--card2:#22222c;--ink:#f3f3f6;--dim:#9a9aa8;--acc:#00e0a4;--acc2:#7c5cff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden;padding-bottom:140px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:16px system-ui,sans-serif;color:var(--ink);background:var(--card2);border:1px solid #33333f;border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+header{padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:19px;font-weight:700;margin:22px 16px 10px}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card2);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--acc);color:#000;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.row:active{background:var(--card)}
+.row img,.ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:linear-gradient(135deg,var(--acc2),var(--acc));flex:none}
+.row .t{flex:1;overflow:hidden}
+.row .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row.playing .t b{color:var(--acc)}
+.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--dim)}
+.ib.on{color:var(--acc)}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:none;width:140px}
+.card img,.card .ph{width:140px;height:140px;border-radius:10px;object-fit:cover;display:block}
+.card b{display:block;font-size:14px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card span{font-size:12px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{margin:12px 16px;padding:16px;border-radius:14px;background:var(--card);color:var(--dim)}
+.msg b{color:var(--ink)}
+.btn{display:inline-block;margin-top:10px;padding:11px 18px;border-radius:99px;background:var(--acc);color:#000;font-weight:700}
+.btn.sec{background:var(--card2);color:var(--ink)}
+.pad{padding:0 16px}
+.live{font-size:11px;font-weight:700;color:#000;background:var(--acc);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+/* mini reproductor */
+#mini{position:fixed;left:8px;right:8px;bottom:68px;background:#262633;border-radius:12px;display:none;align-items:center;gap:10px;padding:8px;box-shadow:0 8px 24px #0008}
+#mini.on{display:flex}
+#mini img{width:44px;height:44px;border-radius:6px;object-fit:cover}
+#mini .t{flex:1;overflow:hidden}
+#mini .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .t span{font-size:12px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbar{position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:#ffffff22;border-radius:2px;overflow:hidden}
+#mbar i{display:block;height:100%;width:0;background:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;height:62px;background:linear-gradient(#0b0b0fcc,#0b0b0f);backdrop-filter:blur(8px);display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--dim)}
+nav button.on{color:var(--ink)}
+/* reproductor complet */
+#full{position:fixed;inset:0;background:linear-gradient(180deg,#2a2440,var(--bg) 70%);display:none;flex-direction:column;padding:16px 22px 28px;z-index:5}
+#full.on{display:flex}
+#full .top{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px}
+#fimg{width:100%;max-width:360px;aspect-ratio:1;object-fit:cover;border-radius:14px;margin:26px auto 22px;box-shadow:0 18px 50px #0009;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+#ftitle{font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fart{color:var(--dim)}
+#seek{-webkit-appearance:none;appearance:none;height:4px;padding:0;border:0;background:#ffffff33;border-radius:4px;margin-top:18px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+.ctr{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.ctr svg{width:28px;height:28px}
+#fplay{width:68px;height:68px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center}
+#fplay svg{width:34px;height:34px}
+/* fulls */
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:18px 0 26px;max-height:75vh;overflow:auto}
+.sheet h3{padding:0 16px 10px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#000;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.spin{margin:30px auto;width:28px;height:28px;border:3px solid #ffffff22;border-top-color:var(--acc);border-radius:50%;animation:r 0.8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<section class="view on" id="v-home">
+  <header><h1 id="hello">Bon dia</h1><button class="ib" onclick="openSettings()" aria-label="Configuració"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></header>
+  <div id="homeBody"></div>
+</section>
+
+<section class="view" id="v-search">
+  <header><h1>Cercar</h1></header>
+  <div class="pad"><input id="q" type="search" placeholder="Cançons, artistes o emissores" enterkeyhint="search"></div>
+  <div id="searchBody"><div class="msg">Escriu i prem <b>Cercar</b> al teclat.</div></div>
+</section>
+
+<section class="view" id="v-radio">
+  <header><h1>Ràdio del món</h1></header>
+  <div class="pad"><select id="country"><option value="">Tot el món</option></select></div>
+  <div class="chips" id="rtags" style="margin-top:10px"></div>
+  <div id="radioBody"></div>
+</section>
+
+<section class="view" id="v-lib">
+  <header><h1>Biblioteca</h1><button class="ib" onclick="newPlaylist()" aria-label="Nova llista"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></header>
+  <div id="libBody"></div>
+</section>
+
+<div id="mini" onclick="showFull(true)">
+  <img id="mimg" alt="">
+  <div class="t"><b id="mtitle"></b><span id="mart"></span></div>
+  <button class="ib" id="mfav" onclick="event.stopPropagation();toggleFav(cur())"></button>
+  <button class="ib" style="color:var(--ink)" id="mplay" onclick="event.stopPropagation();togglePlay()"></button>
+  <div id="mbar"><i></i></div>
+</div>
+
+<nav>
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Inici</button>
+  <button data-v="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>Cercar</button>
+  <button data-v="radio"><svg viewBox="0 0 24 24"><path d="M4 8 17 3l.7 1.9L9.6 8H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zm4 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 1v2h4v-2z"/></svg>Ràdio</button>
+  <button data-v="lib"><svg viewBox="0 0 24 24"><path d="M4 3h2v18H4zm5 0h2v18H9zm4.5.6 1.9-.6 5.6 17.4-1.9.6z"/></svg>Biblioteca</button>
+</nav>
+
+<div id="full">
+  <div class="top"><button class="ib" style="color:var(--ink)" onclick="showFull(false)"><svg viewBox="0 0 24 24"><path d="m7.4 8.6 4.6 4.6 4.6-4.6L18 10l-6 6-6-6z"/></svg></button><span id="fsrc">Reproduint</span><button class="ib" style="color:var(--ink)" onclick="addToPlaylist(cur())"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-1V9h2v4h4v2h-4v4h-2v-4h-4v-2z"/></svg></button></div>
+  <img id="fimg" alt="">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="flex:1;overflow:hidden"><div id="ftitle"></div><div id="fart"></div></div>
+    <button class="ib" id="ffav" onclick="toggleFav(cur())"></button>
+  </div>
+  <input id="seek" type="range" min="0" max="1000" value="0">
+  <div class="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div>
+  <div class="ctr">
+    <button class="ib" id="bshuf" onclick="toggleShuffle()"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-8 9H3v-2h2.6l8-9H17zm0 10 4 4-4 4v-3h-3.4l-2.2-2.5 1.3-1.5 1.8 2H17zM3 7h3.4l2.2 2.5-1.3 1.5-1.8-2H3z"/></svg></button>
+    <button class="ib" style="color:var(--ink)" onclick="prev()"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3 7 10-7v14z"/></svg></button>
+    <button id="fplay" onclick="togglePlay()"></button>
+    <button class="ib" style="color:var(--ink)" onclick="next(true)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+    <button class="ib" id="brep" onclick="toggleRepeat()"></button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+const $=s=>document.querySelector(s);
+const au=$('#au');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 11.9 2 8.1 2 5 4.4 2.6 7.5 2.6c1.7 0 3.4.8 4.5 2.1a6 6 0 0 1 4.5-2.1C19.6 2.6 22 5 22 8.1c0 3.8-3.4 6.9-8.6 11.6z"/></svg>',
+ heartO:'<svg viewBox="0 0 24 24"><path d="M16.5 2.6c-1.7 0-3.4.8-4.5 2.1a6 6 0 0 0-4.5-2.1C4.4 2.6 2 5 2 8.1c0 3.8 3.4 6.9 8.6 11.6L12 21l1.4-1.3C18.6 15 22 11.9 22 8.1 22 5 19.6 2.6 16.5 2.6zM12.1 18.3l-.1.1-.1-.1C7.1 14 4 11.2 4 8.1 4 6 5.5 4.5 7.5 4.5c1.5 0 3 1 3.6 2.4h1.9c.5-1.4 2-2.4 3.5-2.4 2 0 3.5 1.5 3.5 3.6 0 3.1-3.1 5.9-7.9 10.2z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
+ rep:'<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>',
+ rep1:'<svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2zm-4-2V9h-1l-2 1v1h1.5v4z"/></svg>',
+ trash:'<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zm-3 5h12l-1 13H7z"/></svg>'
+};
+const store={get(k,d){try{const v=localStorage.getItem('wm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wm_'+k,JSON.stringify(v))}catch(e){}}};
+let key=store.get('key','');
+let favs=store.get('favs',[]);
+let lists=store.get('lists',[]);
+let recent=store.get('recent',[]);
+let queue=[],qi=-1,order=[],shuffle=store.get('shuf',false),repeat=store.get('rep','off');
+let lastList={};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+const fmt=s=>{if(!isFinite(s))return'';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const spin='<div class="spin"></div>';
+
+/* ---------- Fonts de música ---------- */
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+const J='https://api.jamendo.com/v3.0/';
+const mapJ=t=>({id:'j'+t.id,type:'song',title:t.name,artist:t.artist_name,img:t.album_image||t.image,src:t.audio,dur:+t.duration});
+async function jam(params){
+  if(!key)throw new Error('nokey');
+  const d=await getJSON(J+'tracks/?client_id='+encodeURIComponent(key)+'&format=json&audioformat=mp32&imagesize=300&'+params);
+  if(d.headers&&d.headers.status!=='success')throw new Error(d.headers.error_message||'Jamendo');
+  return d.results.map(mapJ);
+}
+const RB=['de1','nl1','at1','fi1','de2'];let rbOk=0;
+async function rb(path){
+  for(let i=0;i<RB.length;i++){const s=RB[(rbOk+i)%RB.length];
+    try{const d=await getJSON('https://'+s+'.api.radio-browser.info/json/'+path);rbOk=(rbOk+i)%RB.length;return d}catch(e){}}
+  throw new Error('radio');
+}
+const mapR=s=>({id:'r'+s.stationuuid,type:'radio',title:s.name.trim(),artist:[s.country,(s.tags||'').split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),img:s.favicon||'',src:s.url_resolved||s.url,dur:0});
+const radios=q=>rb('stations/search?hidebroken=true&order=clickcount&reverse=true&limit=40&'+q).then(a=>a.filter(s=>s.url_resolved).map(mapR));
+
+/* ---------- Pintar llistes ---------- */
+function img(t,cls){return t.img?`<img src="${esc(t.img)}" loading="lazy" alt="" onerror="this.outerHTML='<div class=&quot;ph ${cls||''}&quot;></div>'">`:`<div class="ph"></div>`}
+function rowsHTML(arr,lid,opts={}){
+  lastList[lid]=arr;
+  if(!arr.length)return'<div class="msg">No hi ha res aquí encara.</div>';
+  return arr.map((t,i)=>`<div class="row ${cur()&&cur().id===t.id?'playing':''}" data-id="${esc(t.id)}" onclick="playFrom('${lid}',${i})">
+    ${img(t)}<div class="t"><b>${esc(t.title)}${t.type==='radio'?'<span class="live">EN DIRECTE</span>':''}</b><span>${esc(t.artist)}${t.dur?' · '+fmt(t.dur):''}</span></div>
+    <button class="ib ${isFav(t)?'on':''}" onclick="event.stopPropagation();toggleFav(lastList['${lid}'][${i}])">${isFav(t)?IC.heart:IC.heartO}</button>
+    ${opts.remove?`<button class="ib" onclick="event.stopPropagation();${opts.remove}(${i})">${IC.trash}</button>`:`<button class="ib" onclick="event.stopPropagation();addToPlaylist(lastList['${lid}'][${i}])">${IC.plus}</button>`}
+  </div>`).join('');
+}
+function cardsHTML(arr,lid){
+  lastList[lid]=arr;
+  return '<div class="cards">'+arr.map((t,i)=>`<div class="card" onclick="playFrom('${lid}',${i})">${img(t)}<b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div>`).join('')+'</div>';
+}
+const noKey=`<div class="msg"><b>Activa el catàleg de cançons</b><br>Per escoltar més de 600.000 cançons de Jamendo necessites una clau gratuïta. La ràdio ja funciona sense clau.<br><button class="btn" onclick="openSettings()">Posar la clau</button></div>`;
+const errBox=m=>`<div class="msg">${esc(m)}<br><button class="btn sec" onclick="location.reload()">Tornar-ho a provar</button></div>`;
+
+/* ---------- Inici ---------- */
+const GENRES=[['pop','Pop'],['rock','Rock'],['electronic','Electrònica'],['hiphop','Hip-hop'],['latin','Llatina'],['reggae','Reggae'],['jazz','Jazz'],['metal','Metal'],['lounge','Chill'],['classical','Clàssica'],['world','Del món']];
+let genre='';
+async function renderHome(){
+  const h=new Date().getHours();$('#hello').textContent=h<6?'Bona nit':h<14?'Bon dia':h<21?'Bona tarda':'Bona nit';
+  const b=$('#homeBody');
+  let html='';
+  if(recent.length)html+='<h2>Escoltat fa poc</h2>'+cardsHTML(recent.slice(0,12),'recent');
+  html+='<h2>Ràdios més escoltades del món</h2><div id="hRadio">'+spin+'</div>';
+  if(key){
+    html+='<h2>Gèneres</h2><div class="chips" id="gchips">'+[['','Tendències']].concat(GENRES).map(([k,n])=>`<button class="chip ${k===genre?'on':''}" data-g="${k}">${n}</button>`).join('')+'</div><div id="hSongs">'+spin+'</div>';
+  } else html+=noKey;
+  b.innerHTML=html;
+  $('#gchips')&&$('#gchips').addEventListener('click',e=>{const g=e.target.closest('.chip');if(!g)return;genre=g.dataset.g;document.querySelectorAll('#gchips .chip').forEach(c=>c.classList.toggle('on',c===g));loadSongs()});
+  radios('').then(a=>$('#hRadio').innerHTML=cardsHTML(a.slice(0,15),'hradio')).catch(()=>$('#hRadio').innerHTML=errBox('No s\'han pogut carregar les ràdios. Revisa la connexió.'));
+  if(key)loadSongs();
+}
+async function loadSongs(){
+  const el=$('#hSongs');if(!el)return;el.innerHTML=spin;
+  try{const a=await jam('limit=40&order=popularity_week'+(genre?'&tags='+genre:''));el.innerHTML=rowsHTML(a,'songs')}
+  catch(e){el.innerHTML=errBox(e.message==='nokey'?'Falta la clau.':'No s\'han pogut carregar les cançons. Comprova la clau a Configuració.')}
+}
+
+/* ---------- Cerca ---------- */
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();doSearch()}});
+async function doSearch(){
+  const q=$('#q').value.trim();if(!q)return;
+  const b=$('#searchBody');b.innerHTML=spin;
+  const [s,r]=await Promise.allSettled([key?jam('limit=30&search='+encodeURIComponent(q)):Promise.reject(new Error('nokey')),radios('name='+encodeURIComponent(q))]);
+  let html='<h2>Cançons</h2>'+(s.status==='fulfilled'?rowsHTML(s.value,'ss'):(s.reason.message==='nokey'?noKey:errBox('Error en cercar cançons.')));
+  html+='<h2>Emissores</h2>'+(r.status==='fulfilled'?rowsHTML(r.value.slice(0,20),'sr'):errBox('Error en cercar ràdios.'));
+  b.innerHTML=html;
+}
+
+/* ---------- Ràdio ---------- */
+const RTAGS=['','pop','rock','dance','news','latin','hits','jazz','classical','reggaeton','80s','chillout'];
+let rtag='',countriesLoaded=false;
+$('#rtags').innerHTML=RTAGS.map(t=>`<button class="chip ${t===rtag?'on':''}" data-t="${t}">${t?t[0].toUpperCase()+t.slice(1):'Totes'}</button>`).join('');
+$('#rtags').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;rtag=c.dataset.t;document.querySelectorAll('#rtags .chip').forEach(x=>x.classList.toggle('on',x===c));loadRadio()});
+$('#country').value=store.get('country','');
+$('#country').addEventListener('change',e=>{store.set('country',e.target.value);loadRadio()});
+async function renderRadio(){
+  if(!countriesLoaded){countriesLoaded=true;
+    rb('countries?order=stationcount&reverse=true&hidebroken=true').then(cs=>{
+      const sel=$('#country'),v=store.get('country','');
+      sel.innerHTML='<option value="">Tot el món</option>'+cs.filter(c=>c.stationcount>20&&c.iso_3166_1).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${esc(c.iso_3166_1)}">${esc(c.name)} (${c.stationcount})</option>`).join('');
+      sel.value=v;
+    }).catch(()=>{countriesLoaded=false});
+  }
+  loadRadio();
+}
+async function loadRadio(){
+  const b=$('#radioBody');b.innerHTML=spin;
+  const c=$('#country').value;
+  try{const a=await radios((c?'countrycode='+c+'&':'')+(rtag?'tag='+encodeURIComponent(rtag)+'&':''));b.innerHTML=rowsHTML(a,'radio')}
+  catch(e){b.innerHTML=errBox('No s\'han pogut carregar les ràdios.')}
+}
+
+/* ---------- Biblioteca ---------- */
+let openList=null;
+function renderLib(){
+  const b=$('#libBody');
+  if(openList!==null){
+    const isF=openList==='fav',L=isF?null:lists.find(l=>l.id===openList);
+    if(!isF&&!L){openList=null;return renderLib()}
+    const arr=isF?favs:L.tracks;
+    b.innerHTML=`<div class="row" onclick="openList=null;renderLib()"><button class="ib" style="color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button><div class="t"><b style="font-size:19px">${esc(isF?'Cançons que m\'agraden':L.name)}</b><span>${arr.length} elements</span></div>${isF?'':`<button class="ib" onclick="event.stopPropagation();delList('${L.id}')">${IC.trash}</button>`}</div>
+    ${arr.length?`<div class="pad" style="display:flex;gap:10px;margin:6px 0 10px"><button class="btn" onclick="playFrom('lib',0)">Reproduir</button><button class="btn sec" onclick="shuffle=true;store.set('shuf',true);playFrom('lib',Math.floor(Math.random()*lastList.lib.length))">Aleatori</button></div>`:''}
+    ${rowsHTML(arr,'lib',{remove:'removeFromOpen'})}`;
+    return;
+  }
+  b.innerHTML=`<div class="row" onclick="openList='fav';renderLib()"><div class="ph" style="display:grid;place-items:center;color:#fff">${IC.heart}</div><div class="t"><b>Cançons que m'agraden</b><span>${favs.length} elements</span></div></div>`+
+   lists.map(l=>`<div class="row" onclick="openList='${l.id}';renderLib()">${l.tracks[0]?img(l.tracks[0]):'<div class="ph"></div>'}<div class="t"><b>${esc(l.name)}</b><span>Llista · ${l.tracks.length} elements</span></div></div>`).join('')+
+   `<div class="pad"><button class="btn sec" onclick="newPlaylist()">Crear llista</button></div>`;
+}
+window.removeFromOpen=i=>{
+  if(openList==='fav'){favs.splice(i,1);store.set('favs',favs)}
+  else{const L=lists.find(l=>l.id===openList);L.tracks.splice(i,1);store.set('lists',lists)}
+  renderLib();updateFavBtns();
+};
+window.delList=id=>sheet(`<h3>Esborrar la llista?</h3><div class="pad" style="display:flex;gap:10px"><button class="btn" onclick="lists=lists.filter(l=>l.id!=='${id}');store.set('lists',lists);openList=null;closeSheet();renderLib()">Esborrar</button><button class="btn sec" onclick="closeSheet()">Cancel·lar</button></div>`);
+window.newPlaylist=(then)=>{
+  sheet(`<h3>Nova llista</h3><div class="pad"><input id="plname" placeholder="Nom de la llista" maxlength="60"><button class="btn" id="plok">Crear</button></div>`);
+  const inp=$('#plname');setTimeout(()=>inp.focus(),50);
+  const ok=()=>{const n=inp.value.trim();if(!n)return;const L={id:'p'+Date.now(),name:n,tracks:[]};lists.push(L);store.set('lists',lists);closeSheet();if(then)then(L);renderLib();toast('Llista creada')};
+  $('#plok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};
+};
+window.addToPlaylist=t=>{
+  if(!t)return;
+  sheet(`<h3>Afegir a una llista</h3><div class="row" id="pnew"><div class="ph" style="display:grid;place-items:center;color:#fff">${IC.plus}</div><div class="t"><b>Nova llista</b></div></div>`+
+   lists.map(l=>`<div class="row" data-l="${l.id}"><div class="ph"></div><div class="t"><b>${esc(l.name)}</b><span>${l.tracks.length} elements</span></div></div>`).join(''));
+  const add=L=>{if(L.tracks.some(x=>x.id===t.id)){toast('Ja hi és');return closeSheet()}L.tracks.push(t);store.set('lists',lists);closeSheet();toast('Afegit a '+L.name);renderLib()};
+  $('#pnew').onclick=()=>newPlaylist(add);
+  document.querySelectorAll('#sheetBody [data-l]').forEach(r=>r.onclick=()=>add(lists.find(l=>l.id===r.dataset.l)));
+};
+
+/* ---------- Preferits ---------- */
+const isFav=t=>t&&favs.some(f=>f.id===t.id);
+window.toggleFav=t=>{
+  if(!t)return;
+  if(isFav(t)){favs=favs.filter(f=>f.id!==t.id);toast('Tret de preferits')}else{favs.unshift(t);toast('Afegit a preferits')}
+  store.set('favs',favs);updateFavBtns();
+  document.querySelectorAll(`.row[data-id="${CSS.escape(t.id)}"] .ib:first-of-type`).forEach(b=>{b.classList.toggle('on',isFav(t));b.innerHTML=isFav(t)?IC.heart:IC.heartO});
+  if(view==='lib')renderLib();
+};
+function updateFavBtns(){const f=isFav(cur());for(const id of['#mfav','#ffav']){const b=$(id);b.classList.toggle('on',f);b.innerHTML=f?IC.heart:IC.heartO}}
+
+/* ---------- Reproductor ---------- */
+window.cur=()=>queue[order[qi]];
+window.playFrom=(lid,i)=>{
+  queue=(lastList[lid]||[]).slice();if(!queue.length)return;
+  makeOrder(i);play();
+};
+function makeOrder(start){
+  order=queue.map((_,i)=>i);
+  if(shuffle){order.splice(start,1);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}order.unshift(start);qi=0}
+  else qi=start;
+}
+function play(){
+  const t=cur();if(!t)return;
+  au.src=t.src;au.play().catch(()=>toast(t.type==='radio'?'Aquesta emissora no respon':'No es pot reproduir'));
+  recent=[t].concat(recent.filter(r=>r.id!==t.id)).slice(0,20);store.set('recent',recent);
+  paint();
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('playing',r.dataset.id===t.id));
+}
+function paint(){
+  const t=cur();if(!t)return;
+  $('#mini').classList.add('on');
+  for(const i of['#mimg','#fimg']){$(i).src=t.img||'';$(i).style.visibility=t.img?'visible':'hidden'}
+  $('#mtitle').textContent=$('#ftitle').textContent=t.title;
+  $('#mart').textContent=$('#fart').textContent=t.artist;
+  $('#fsrc').textContent=t.type==='radio'?'Ràdio en directe':'Reproduint';
+  $('#seek').style.visibility=t.type==='radio'?'hidden':'visible';
+  updateFavBtns();updatePlayBtns();
+}
+function updatePlayBtns(){const p=!au.paused;$('#mplay').innerHTML=p?IC.pause:IC.play;$('#fplay').innerHTML=p?IC.pause:IC.play}
+window.togglePlay=()=>{if(!cur())return;if(au.paused)au.play().catch(()=>{});else au.pause()};
+window.next=(manual)=>{
+  if(!queue.length)return;
+  if(repeat==='one'&&!manual){au.currentTime=0;au.play();return}
+  if(qi<order.length-1)qi++;else if(repeat==='all'||manual)qi=0;else{au.pause();return}
+  play();
+};
+window.prev=()=>{if(au.currentTime>4&&cur().type!=='radio'){au.currentTime=0;return}if(qi>0)qi--;else qi=order.length-1;play()};
+window.toggleShuffle=()=>{shuffle=!shuffle;store.set('shuf',shuffle);if(queue.length){const real=order[qi];makeOrder(real)}paintModes();toast(shuffle?'Aleatori activat':'Aleatori desactivat')};
+window.toggleRepeat=()=>{repeat=repeat==='off'?'all':repeat==='all'?'one':'off';store.set('rep',repeat);paintModes();toast(repeat==='off'?'Repetir desactivat':repeat==='all'?'Repetir tot':'Repetir una')};
+function paintModes(){$('#bshuf').classList.toggle('on',shuffle);const b=$('#brep');b.innerHTML=repeat==='one'?IC.rep1:IC.rep;b.classList.toggle('on',repeat!=='off')}
+au.addEventListener('play',updatePlayBtns);au.addEventListener('pause',updatePlayBtns);
+au.addEventListener('ended',()=>next(false));
+au.addEventListener('error',()=>{if(cur()&&cur().type==='song'){toast('Cançó no disponible, passo a la següent');setTimeout(()=>next(true),800)}});
+let seeking=false;
+au.addEventListener('timeupdate',()=>{
+  const d=au.duration,c=au.currentTime;
+  const live=!isFinite(d);
+  $('#tcur').textContent=fmt(c);$('#tdur').textContent=live?'EN DIRECTE':fmt(d);
+  if(!live&&!seeking)$('#seek').value=Math.round(c/d*1000)||0;
+  $('#mbar i').style.width=live?'100%':((c/d*100)||0)+'%';
+});
+$('#seek').addEventListener('input',()=>{seeking=true});
+$('#seek').addEventListener('change',e=>{if(isFinite(au.duration))au.currentTime=e.target.value/1000*au.duration;seeking=false});
+if('mediaSession' in navigator){try{
+  navigator.mediaSession.setActionHandler('nexttrack',()=>next(true));
+  navigator.mediaSession.setActionHandler('previoustrack',prev);
+}catch(e){}}
+
+/* ---------- Fulls i navegació ---------- */
+function sheet(h){$('#sheetBody').innerHTML=h;$('#sheet').classList.add('on')}
+window.closeSheet=()=>$('#sheet').classList.remove('on');
+window.showFull=on=>$('#full').classList.toggle('on',on);
+window.openSettings=()=>{
+  sheet(`<h3>Configuració</h3><div class="pad">
+   <p style="color:var(--dim);margin-bottom:10px">Clau de Jamendo (Client ID). És gratuïta: crea un compte a <b style="color:var(--ink)">devportal.jamendo.com</b>, crea una app i copia el «Client ID».</p>
+   <input id="kinp" placeholder="Enganxa aquí el Client ID" value="${esc(key)}" autocapitalize="off" autocorrect="off" spellcheck="false">
+   <button class="btn" id="kok">Desar</button>
+   <p style="color:var(--dim);font-size:13px;margin-top:16px">Música: Jamendo (llicències Creative Commons) i Radio Browser (emissores públiques de tot el món).</p></div>`);
+  $('#kok').onclick=()=>{key=$('#kinp').value.trim();store.set('key',key);closeSheet();toast(key?'Clau desada':'Clau esborrada');renderHome()};
+};
+let view='home';
+function go(v){
+  view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo(0,0);
+  if(v==='radio'&&!$('#radioBody').innerHTML)renderRadio();
+  if(v==='lib')renderLib();
+  if(v==='search')setTimeout(()=>$('#q').focus(),50);
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+window.goBack=()=>{
+  if($('#sheet').classList.contains('on')){closeSheet();return true}
+  if($('#full').classList.contains('on')){showFull(false);return true}
+  if(view==='lib'&&openList!==null){openList=null;renderLib();return true}
+  if(view!=='home'){go('home');return true}
+  return false;
+};
+
+paintModes();renderHome();
+</script>
+</body>
+</html>
