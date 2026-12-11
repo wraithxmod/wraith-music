@@ -2,6 +2,8 @@ name: Compilar APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +17,14 @@ jobs:
         with:
           gradle-version: '8.14.3'
       - run: gradle assembleDebug --no-daemon
+      - run: cp app/build/outputs/apk/debug/app-debug.apk WraithMusic.apk
       - uses: actions/upload-artifact@v4
         with:
           name: WraithMusic-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: WraithMusic.apk
+      - name: Publicar a Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest WraithMusic.apk --title "Wraith Music (última versió)" --notes "Baixa WraithMusic.apk i instal·la-la al mòbil."
